@@ -715,3 +715,59 @@ html.task-pointer-drag * {
 .inline-text [role="alert"] {
   color: #a54e41;
 }
+
+.page-preview .youtube-preview {
+  display: block;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.youtube-thumbnail {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #30392c;
+  border-radius: 4px;
+}
+
+.youtube-thumbnail img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+}
+
+.youtube-play {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #202820d9;
+  color: white;
+}
+
+.youtube-source {
+  margin-top: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.youtube-title {
+  display: -webkit-box;
+  margin-top: 4px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 14px;
+  font-weight: 600;
+  color: #30392c;
+}
+
+.youtube-preview:hover .youtube-title {
+  text-decoration: underline;
+}

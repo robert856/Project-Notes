@@ -14,12 +14,14 @@ import {
 import { Files, ArrowUpRight, Download, Link as LinkIcon } from "lucide-react";
 import Markdown from "react-markdown";
 import type { Page } from "./pages";
-import { ancestors, pageSize } from "./pages";
+import { ancestors, pageSize, youtubeCardMinHeight } from "./pages";
 import { safeUrl } from "./model";
 import { youtubeId, acceptedDropEffect } from "./drops";
 import { fileUrl } from "./pageRepository";
 import { InlineChecklist } from "./InlineChecklist";
 import { InlineText } from "./InlineText";
+import { YouTubePreview } from "./YouTubePreview";
+
 function PageNode({ data, selected }: NodeProps) {
   const p = data.page as Page,
     [renaming, setRenaming] = useState(false),
@@ -61,7 +63,7 @@ function PageNode({ data, selected }: NodeProps) {
         lineStyle={{ borderColor: "transparent" }}
         handleStyle={{ backgroundColor: "#859775", borderRadius: "50%" }}
         minWidth={170}
-        minHeight={120}
+        minHeight={video ? youtubeCardMinHeight(p.width) : 120}
         isVisible={
           p.kind !== "page" && !!selected && !!data.editable && !data.busy
         }
@@ -116,14 +118,9 @@ function PageNode({ data, selected }: NodeProps) {
         {p.kind === "image" && safeUrl(p.content) ? (
           <img draggable={false} src={p.content} alt={p.title} />
         ) : p.kind === "link" ? (
-          <>
-            {video && (
-              <img
-                draggable={false}
-                src={`https://i.ytimg.com/vi/${video}/hqdefault.jpg`}
-                alt="Video thumbnail"
-              />
-            )}
+          video ? (
+            <YouTubePreview key={video} id={video} url={p.content.trim()} />
+          ) : (
             <a
               className="nodrag"
               href={safeUrl(p.content) || undefined}
@@ -131,13 +128,9 @@ function PageNode({ data, selected }: NodeProps) {
               rel="noreferrer"
             >
               <LinkIcon size={14} />
-              {video
-                ? "Watch on YouTube"
-                : safeUrl(p.content)
-                  ? new URL(p.content).hostname
-                  : "Open link"}
+              {safeUrl(p.content) ? new URL(p.content).hostname : "Open link"}
             </a>
-          </>
+          )
         ) : p.kind === "file" ? (
           <button
             className="nodrag page-file"
