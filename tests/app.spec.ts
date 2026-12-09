@@ -267,6 +267,11 @@ test("creates text, links, images and checklists as pages with nested children",
 test("drops YouTube URLs and local files, preserving file bytes across refresh", async ({
   page,
 }) => {
+  await page.route("https://www.youtube.com/oembed?**", (route) =>
+    route.fulfill({
+      json: { title: "Example video title", author_name: "Example channel" },
+    }),
+  );
   await page.goto("/");
   await page.locator(".pages-canvas").evaluate((element) => {
     const dt = new DataTransfer();
@@ -281,9 +286,19 @@ test("drops YouTube URLs and local files, preserving file bytes across refresh",
       }),
     );
   });
+  const videoCard = node(page, "Link");
   await expect(
-    node(page, "Link").getByRole("img", { name: "Video thumbnail" }),
+    videoCard.getByRole("img", { name: "Video thumbnail" }),
   ).toBeVisible();
+  await expect(videoCard.getByText("YouTube · Example channel")).toBeVisible();
+  await expect(
+    videoCard.getByRole("link", { name: /Example video title/ }),
+  ).toHaveAttribute("href", "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+  expect(
+    await videoCard
+      .locator(".page-preview")
+      .evaluate((preview) => preview.scrollHeight - preview.clientHeight),
+  ).toBeLessThanOrEqual(0);
   await page.locator(".pages-canvas").evaluate((element) => {
     const dt = new DataTransfer();
     dt.items.add(

@@ -1,3 +1,4 @@
+import { youtubeId } from "./drops";
 import { demoBoards, demoCards, projectId, type Kind } from "./model";
 export interface Page {
   id: string;
@@ -196,7 +197,7 @@ export function availablePosition(siblings: Page[], width = 280, height = 230) {
       (p) =>
         x < p.x + p.width + 24 &&
         x + width + 24 > p.x &&
-        y < p.y + p.height + 24 &&
+        y < p.y + Math.max(p.height, pageSize(p).height) + 24 &&
         y + height + 24 > p.y,
     )
   ) {
@@ -209,9 +210,19 @@ export function availablePosition(siblings: Page[], width = 280, height = 230) {
   return { x, y };
 }
 
+export function youtubeCardMinHeight(width: number) {
+  // Allow room for the full thumbnail, card controls, and two lines of title.
+  return Math.ceil(((width - 38) * 9) / 16) + 164;
+}
+
 /** Container pages keep the compact tile presentation at every nesting level. */
 export function pageSize(page: Page) {
-  return page.kind === "page"
-    ? { width: 170, height: 150 }
-    : { width: page.width, height: page.height };
+  if (page.kind === "page") return { width: 170, height: 150 };
+  if (page.kind === "link" && youtubeId(page.content)) {
+    return {
+      width: page.width,
+      height: Math.max(page.height, youtubeCardMinHeight(page.width)),
+    };
+  }
+  return { width: page.width, height: page.height };
 }
