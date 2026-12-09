@@ -32,7 +32,8 @@ export function YouTubePreview({ id, url }: { id: string; url: string }) {
   const title = details?.title || "Watch on YouTube";
   return (
     <a
-      className="nodrag nopan youtube-preview"
+      className="nopan youtube-preview"
+      draggable={false}
       href={url}
       target="_blank"
       rel="noreferrer"

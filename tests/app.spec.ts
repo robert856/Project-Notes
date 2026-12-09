@@ -299,6 +299,18 @@ test("drops YouTube URLs and local files, preserving file bytes across refresh",
       .locator(".page-preview")
       .evaluate((preview) => preview.scrollHeight - preview.clientHeight),
   ).toBeLessThanOrEqual(0);
+  const thumbnail = videoCard.getByRole("img", { name: "Video thumbnail" });
+  const beforeDrag = (await thumbnail.boundingBox())!;
+  const x = beforeDrag.x + beforeDrag.width / 2;
+  const y = beforeDrag.y + beforeDrag.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 90, y + 60, { steps: 8 });
+  await page.mouse.up();
+  await expect
+    .poll(async () => (await thumbnail.boundingBox())?.x ?? 0)
+    .toBeGreaterThan(beforeDrag.x + 50);
+  expect(page.context().pages()).toHaveLength(1);
   await page.locator(".pages-canvas").evaluate((element) => {
     const dt = new DataTransfer();
     dt.items.add(

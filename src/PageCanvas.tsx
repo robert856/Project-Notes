@@ -102,7 +102,9 @@ function PageNode({ data, selected }: NodeProps) {
         />
       ) : (
         <button
-          className="nodrag page-card-title"
+          className={
+            p.kind === "link" ? "page-card-title" : "nodrag page-card-title"
+          }
           onDoubleClick={(e) => e.stopPropagation()}
           aria-label={`Rename ${p.title}`}
           disabled={!data.editable || !!data.busy}
@@ -122,7 +124,7 @@ function PageNode({ data, selected }: NodeProps) {
             <YouTubePreview key={video} id={video} url={p.content.trim()} />
           ) : (
             <a
-              className="nodrag"
+              draggable={false}
               href={safeUrl(p.content) || undefined}
               target="_blank"
               rel="noreferrer"
@@ -174,7 +176,7 @@ function PageNode({ data, selected }: NodeProps) {
         )}
       </div>
       <button
-        className="nodrag page-open"
+        className={p.kind === "link" ? "page-open" : "nodrag page-open"}
         aria-label={`Open ${p.title}`}
         onClick={() => (data.open as (id: string) => void)(p.id)}
       >
